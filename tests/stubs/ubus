@@ -1,0 +1,42 @@
+#!/bin/sh
+# Fake ubus: a stateful modem behind "ledeat". State lives in $T/modem/.
+M=$T/modem; a="$*"
+echo "$a" >> "$T/ubus.log"
+[ -f "$M/dead" ] && exit 1
+mode=$(cat "$M/mode"); sa=$(cat "$M/sa")
+case "$a" in
+ *"call ledeat get"*)
+	if [ "$mode" = 1 ]; then
+		t=NR5G-NSA; q=6; s=-11
+		ca='+QCAINFO: \"PCC\",66786,100,\"LTE BAND 66\",1,27,-88,-10,-60,15\r\n+QCAINFO: \"SCC\",875,100,\"LTE BAND 2\",2,27,-90,-11,-60,12'
+		[ -f "$T/load" ] && ca="$ca"'\r\n+QCAINFO: \"SCC\",126270,1,\"NR5G BAND 71\",1,512,-95,-11,10'
+	else
+		t=NR5G-SA; q=-10; s=15
+		ca='+QCAINFO: \"PCC\",396970,3,\"NR5G BAND 25\",101'
+		if [ -f "$T/load" ]; then
+			ca="$ca"'\r\n+QCAINFO: \"SCC\",126270,1,\"NR5G BAND 71\",1,512,-95,-11,10'
+			case "$sa" in *41*) ca="$ca"'\r\n+QCAINFO: \"SCC\",520110,12,\"NR5G BAND 41\",1,9,-100,-12,5\r\n+QCAINFO: \"SCC\",501390,12,\"NR5G BAND 41\",1,9,-100,-12,5' ;; esac
+		fi
+	fi
+	printf '{"LTE_RSRP":%s,"LTE_RSRQ":%s,"LTE_SINR":%s,"LTE_TYPE":"%s","LTE_SIM":1,"LTE_CAINFO":"%s"}\n' \
+		"$(cat "$M/rsrp" 2>/dev/null || echo -95)" "$q" "$s" "$t" "$ca" ;;
+ *QCAINFO*)
+	if [ "$mode" = 1 ]; then
+		printf '%s\n' '{"response":"+QCAINFO: \"PCC\",66786,100,\"LTE BAND 66\",1,27,-88\r\nOK"}'
+	elif [ -f "$T/load" ]; then
+		case "$sa" in
+		*41*) printf '%s\n' '{"response":"+QCAINFO: \"PCC\",396970,3,\"NR5G BAND 25\",101\r\n+QCAINFO: \"SCC\",126270,1,\"NR5G BAND 71\",1,512\r\n+QCAINFO: \"SCC\",520110,12,\"NR5G BAND 41\",1,9\r\n+QCAINFO: \"SCC\",501390,12,\"NR5G BAND 41\",1,9\r\nOK"}' ;;
+		*)    printf '%s\n' '{"response":"+QCAINFO: \"PCC\",396970,3,\"NR5G BAND 25\",101\r\n+QCAINFO: \"SCC\",126270,1,\"NR5G BAND 71\",1,512\r\nOK"}' ;;
+		esac
+	else
+		printf '%s\n' '{"response":"+QCAINFO: \"PCC\",396970,3,\"NR5G BAND 25\",101\r\nOK"}'
+	fi ;;
+ *nr5g_disable_mode*,[0-9]*) v=$(echo "$a" | sed 's/.*disable_mode\\",\([0-9]\).*/\1/'); echo "$v" > "$M/mode"; echo '{"response":"OK"}' ;;
+ *nr5g_disable_mode*) printf '{"response":"+QNWPREFCFG: \\"nr5g_disable_mode\\",%s\\r\\nOK"}\n' "$mode" ;;
+ *nsa_nr5g_band*)     printf '{"response":"+QNWPREFCFG: \\"nsa_nr5g_band\\",%s\\r\\nOK"}\n' "$(cat "$M/nsa")" ;;
+ *nr5g_band*,[0-9]*)  v=$(echo "$a" | sed 's/.*nr5g_band\\",\([0-9:]*\).*/\1/'); echo "$v" > "$M/sa"; echo '{"response":"OK"}' ;;
+ *nr5g_band*)         printf '{"response":"+QNWPREFCFG: \\"nr5g_band\\",%s\\r\\nOK"}\n' "$sa" ;;
+ *QNWLOCK*5g*,[0-9]*) v=$(echo "$a" | sed 's/.*5g\\",\([0-9,]*\).*/\1/'); echo "$v" > "$M/lock"; echo '{"response":"OK"}' ;;
+ *QNWLOCK*)           printf '{"response":"+QNWLOCK: \\"common/5g\\",%s\\r\\nOK"}\n' "$(cat "$M/lock")" ;;
+ *) echo '{"response":"OK"}' ;;
+esac

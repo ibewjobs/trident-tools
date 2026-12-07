@@ -1,0 +1,8 @@
+#!/bin/sh
+f=$T/uci; touch "$f"
+[ "$1" = -q ] && shift
+case "$1" in
+ get) sed -n "s|^$2=||p" "$f" ;;
+ set) k=${2%%=*}; grep -v "^$k=" "$f" > "$f.n"; echo "$2" >> "$f.n"; mv "$f.n" "$f" ;;
+ commit) : ;;
+esac

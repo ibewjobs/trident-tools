@@ -1,0 +1,26 @@
+name: release
+on:
+  push:
+    tags: ['v*']
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dash
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq dash
+      - name: Tag matches VERSION
+        run: test "v$(cat VERSION)" = "${GITHUB_REF_NAME}"
+      - name: Tests
+        run: sh tests/run.sh
+      - name: Build
+        run: sh scripts/make-release.sh dist
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          notes=$(awk -v v="$(cat VERSION)" '$0 ~ "^## "v {f=1; next} /^## / {f=0} f' CHANGELOG.md)
+          gh release create "$GITHUB_REF_NAME" dist/trident-tools.tar.gz dist/trident-core.tar.gz dist/SHA256SUMS \
+            --title "trident-tools $GITHUB_REF_NAME" --notes "$notes"

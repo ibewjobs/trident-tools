@@ -1,0 +1,6 @@
+#!/bin/sh
+# Advances the fake clock (if one is set) instead of waiting. $T/realsleep = really sleep.
+if [ -f "$T/clock" ]; then c=$(cat "$T/clock"); echo $((c + ${1%.*})) > "$T/clock"; fi
+[ -f "$T/tick" ] && sh "$T/tick"
+[ -f "$T/realsleep" ] && exec /bin/sleep "$@"
+exit 0

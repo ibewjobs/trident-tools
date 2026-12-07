@@ -1,0 +1,6 @@
+#!/bin/sh
+[ -f "$T/clock" ] || exec /bin/date "$@"
+c=$(cat "$T/clock")
+[ "$1" = "+%s" ] && { echo "$c"; exit 0; }
+[ "$1" = "-d" ] && { shift; c=${1#@}; shift; }
+exec /bin/date -d "@$c" "$@"

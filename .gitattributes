@@ -1,0 +1,3 @@
+# the router needs Unix line endings, even when edited on Windows
+* text=auto eol=lf
+*.py text eol=lf

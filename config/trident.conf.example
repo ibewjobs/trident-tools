@@ -1,0 +1,44 @@
+# /etc/trident.conf - site settings for trident-tools
+#
+# Plain shell assignments, read by every trident-tools script. Anything
+# left commented out uses the script's built-in default. install.sh puts
+# a copy of this file at /etc/trident.conf (mode 600) if none exists.
+#
+# After editing, restart the services so they pick up the change:
+#   /etc/init.d/wan-watchdog restart
+#   /etc/init.d/tg-bot restart          (if the Telegram add-on is installed)
+
+# ---------------------------------------------------------------- Telegram
+# Optional. Easiest: run  trident-tools --telegram-setup  which asks for the
+# bot token, finds your chat id and writes /etc/wan-watchdog.tg for you.
+# You can also set them here instead (keep this file mode 600).
+#TG_TOKEN=""                 # from @BotFather
+#TG_CHAT=""                  # your chat id
+#TG_CURL_OPTS=""             # e.g. "--cacert /etc/ssl/cacert.pem" if curl has no CA bundle
+
+# ---------------------------------------------------------------- watchdog
+#INTERVAL=15                 # seconds between reachability checks
+#WAN_MTU=1464                # 0 = don't manage the WAN MTU
+#ZOMBIE_MAX=500              # restart LTE to reap ledeat zombies at this count (0 = off)
+#ENFORCE_LMONITOR_OFF=auto   # 1, 0, or auto (= 1 when /etc/lmonitor.disabled exists)
+#DIGEST_HOUR=08              # daily Telegram digest, router local time
+#RSRP_LOW=-108               # weak-signal alert threshold (dBm) ...
+#RSRP_LOW_HOURS=3            # ... sustained this many hourly samples
+#LOSS_HIGH=10                # packet-loss alert threshold (%) ...
+#LOSS_HIGH_HOURS=2           # ... sustained this many hourly samples
+#ALERT_MIN_OUTAGE=120        # report outages at least this long (seconds)
+
+# ---------------------------------------------------------------- bands
+# SITE-SPECIFIC. Only change these after measuring at your location; the
+# right answer depends on which cells you can reach.
+#APPLY_BANDS=0               # 1 = apply-trident-fixes.sh sets the two lists below
+#SA_BANDS=25:71              # SA NR bands the modem may use
+#NSA_BANDS=25:41:71          # NR bands allowed alongside an LTE anchor (NSA)
+#SA_NARROW=25:71             # band preset A (bands add-on)
+#SA_WIDE=25:41:71            # band presets B and C (bands add-on)
+
+# ---------------------------------------------------------------- band survey
+#SPEEDTEST_SERVER=           # Ookla server id (speedtest -L); blank = automatic
+#SURVEY_HOURS="07 12 17 20 23"
+#SURVEY_DAYS=4
+#SURVEY_LOCK_B=1             # lock the primary cell during survey config B

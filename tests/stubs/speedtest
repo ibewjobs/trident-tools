@@ -1,0 +1,6 @@
+#!/bin/sh
+[ "$1" = --version ] && { echo "Speedtest by Ookla 1.2.0.84"; exit 0; }
+echo "$*" >> "$T/speedtest.log"
+touch "$T/load"; /bin/sleep 1.5; rm -f "$T/load"
+case "$(cat "$T/modem/sa")" in *41*) d=26600000 ;; *) d=10100000 ;; esac
+printf '{"ping":{"latency":23.4},"download":{"bandwidth":%s},"upload":{"bandwidth":750000},"server":{"name":"Test, Server"}}\n' "$d"

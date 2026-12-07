@@ -1,0 +1,6 @@
+#!/bin/sh
+case "$*" in
+ "-6 route"*) echo "default via fe80::1 dev rmnet_mhi0.1 proto static metric 1024" ;;
+ *"addr show"*) echo "    inet6 2607:fb90::1/64 scope global" ;;
+ *) echo "ip $*" >> "$T/calls.log" ;;
+esac

@@ -1,0 +1,11 @@
+# never commit secrets or router data
+*.tg
+trident.conf
+!config/trident.conf.example
+*.log
+*.csv
+*.orig
+ledeat
+ledeat.*
+# build output
+dist/

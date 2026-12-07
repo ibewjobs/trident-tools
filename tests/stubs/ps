@@ -1,0 +1,5 @@
+#!/bin/sh
+echo "  PID USER       VSZ STAT COMMAND"
+cat "$T/ps" 2>/dev/null
+n=$(cat "$T/zombies" 2>/dev/null || echo 0); i=0
+while [ "$i" -lt "$n" ]; do echo " 9$i root 0 Z [hotplug-call]"; i=$((i + 1)); done

@@ -1,0 +1,15 @@
+#!/bin/sh
+# Fake curl: Telegram Bot API only. Sent texts -> $T/tg.log; updates served from $T/updates/
+url=""; text=""
+for x in "$@"; do case "$x" in https://*) url=$x ;; text=*) text=${x#text=} ;; esac; done
+[ -f "$T/tg_down" ] && exit 7
+case "$url" in
+ *sendMessage)   printf '%s\n-----\n' "$text" >> "$T/tg.log"; echo '{"ok":true,"result":{}}' ;;
+ *setMyCommands) echo '{"ok":true}' ;;
+ *getUpdates*timeout=0*) echo "ACK $url" >> "$T/tg.log"; echo '{"ok":true,"result":[]}' ;;
+ *getUpdates*)
+	f=$(ls "$T/updates" 2>/dev/null | head -1)
+	if [ -z "$f" ]; then touch "$T/drained"; /bin/sleep 0.3; echo '{"ok":true,"result":[]}'; exit 0; fi
+	cat "$T/updates/$f"; rm -f "$T/updates/$f" ;;
+ *) exit 6 ;;
+esac

@@ -1,0 +1,2 @@
+#!/bin/sh
+echo "reboot $*" >> "$T/calls.log"

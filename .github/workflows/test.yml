@@ -1,0 +1,15 @@
+name: test
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install dash and shellcheck
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq dash shellcheck
+      - name: ShellCheck (errors)
+        run: shellcheck -s sh -S error install.sh core/*.sh core/*.init extras/*/*.sh extras/*/*.init scripts/*.sh tests/run.sh
+      - name: Tests
+        run: sh tests/run.sh
