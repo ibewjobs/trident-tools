@@ -9,3 +9,6 @@ ledeat
 ledeat.*
 # build output
 dist/
+# local editor/agent context (keep a private copy; DEVELOPMENT.md is the committed one)
+/CLAUDE.md
+/AGENTS.md
